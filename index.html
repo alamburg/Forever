@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Be My Girlfriend?</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ffe6e6, #ffb3ba);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.85);
+            padding: 40px 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            max-width: 90%;
+            width: 450px;
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        h1 {
+            color: #d63384;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+
+        p {
+            color: #4a4a4a;
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .gif-container {
+            margin-bottom: 25px;
+            height: 150px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .gif-container img {
+            max-height: 100%;
+            border-radius: 10px;
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+            height: 60px;
+        }
+
+        button {
+            padding: 12px 35px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+
+        #yesBtn {
+            background-color: #4caf50;
+            color: white;
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+        }
+
+        #yesBtn:hover {
+            background-color: #43a047;
+            transform: scale(1.05);
+        }
+
+        #noBtn {
+            background-color: #f44336;
+            color: white;
+            box-shadow: 0 5px 15px rgba(244, 67, 54, 0.4);
+            position: absolute;
+        }
+
+        /* Confetti Canvas */
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="confettiCanvas"></canvas>
+
+    <div class="container" id="proposalBox">
+        <h1 id="headline">Will You Be My Girlfriend? 🙏🏻🥰</h1>
+        
+        <div class="gif-container" id="mediaBox">
+            <!-- Cute placeholder SVG heart. You can replace this src with a cute GIF URL later -->
+            <svg width="120" height="120" viewBox="0 0 24 24" fill="#ff4d6d">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+        </div>
+
+        <p id="message">This is just the beginning babyy. Now please be my girlfriend pls pls pls pls🥺. Then someday in the future i will marry you and we will live together happily ever after❤️.</p>
+
+        <div class="btn-group" id="actions">
+            <button id="yesBtn">Yes!</button>
+            <button id="noBtn">No</button>
+        </div>
+    </div>
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const headline = document.getElementById('headline');
+        const message = document.getElementById('message');
+        const mediaBox = document.getElementById('mediaBox');
+        const actions = document.getElementById('actions');
+        const canvas = document.getElementById('confettiCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let yesScale = 1;
+        let noClicks = 0;
+
+        const noPhrases = [
+            "Are you sure? 🥺",
+            "Think about it again! 😭",
+            "Please? 🙏",
+            "Don't do this to me... 💔",
+            "You're breaking my heart. 👉👈",
+            "What if I buy you food? 🍕"
+        ];
+
+        // Make the "No" button run away or change text
+        noBtn.addEventListener('click', () => {
+            noClicks++;
+            
+            if (noClicks <= 3) {
+                // Change the text to something persuasive
+                noBtn.innerText = noPhrases[Math.min(noClicks - 1, noPhrases.length - 1)];
+                
+                // Make the Yes button bigger and harder to miss
+                yesScale += 0.3;
+                yesBtn.style.transform = `scale(${yesScale})`;
+            }
+            
+            // Start teleporting the button around randomly after a couple of tries
+            if (noClicks >= 2) {
+                const padding = 20;
+                // Bound it roughly within the container's button area, or just push it randomly
+                const randomX = (Math.random() - 0.5) * 200;
+                const randomY = (Math.random() - 0.5) * 100;
+                
+                noBtn.style.left = `calc(50% + ${randomX}px)`;
+                noBtn.style.top = `calc(20% + ${randomY}px)`;
+            }
+        });
+
+        // Trigger victory when "Yes" is clicked
+        yesBtn.addEventListener('click', () => {
+            headline.innerText = "YAYYY! 🥰🎉";
+            message.innerText = "You've made me the happiest person alive! I love you infinitely! ❤️";
+            
+            // Switch out the icon/GIF for celebration
+            mediaBox.innerHTML = `
+                <svg width="120" height="120" viewBox="0 0 24 24" fill="#ff007f">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+            `;
+            
+            // Hide the buttons completely
+            actions.style.display = 'none';
+            
+            // Start confetti storm
+            resizeCanvas();
+            initConfetti();
+            animateConfetti();
+        });
+
+        // Simple Confetti Effect
+        let confetti = [];
+        const colors = ['#ff4d6d', '#ff758f', '#ff85a1', '#f72585', '#7209b7', '#4cc9f0', '#ffb703'];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        function initConfetti() {
+            for (let i = 0; i < 150; i++) {
+                confetti.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    r: Math.random() * 6 + 4,
+                    d: Math.random() * canvas.height,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    tilt: Math.random() * 10 - 5,
+                    tiltAngleIncremental: Math.random() * 0.07 + 0.02,
+                    tiltAngle: 0
+                });
+            }
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            confetti.forEach((p, index) => {
+                p.tiltAngle += p.tiltAngleIncremental;
+                p.y += (Math.cos(p.d) + 3 + p.r / 2) / 2;
+                p.x += Math.sin(p.tiltAngle);
+                p.tilt = Math.sin(p.tiltAngle - index / 3) * 15;
+
+                ctx.beginPath();
+                ctx.lineWidth = p.r;
+                ctx.strokeStyle = p.color;
+                ctx.moveTo(p.x + p.tilt + p.r / 2, p.y);
+                ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 2);
+                ctx.stroke();
+
+                // If confetti drifts off screen, wrap it around to the top
+                if (p.y > canvas.height) {
+                    confetti[index] = {
+                        ...p,
+                        x: Math.random() * canvas.width,
+                        y: -20,
+                        tilt: Math.random() * 10 - 5
+                    };
+                }
+            });
+
+            requestAnimationFrame(animateConfetti);
+        }
+    </script>
+</body>
+</html>
